@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hardware y Software: Guía Interactiva para Preparatoria</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Chosen Palette: Warm Neutral & Tech Slate (Background: #f8fafc, Primary: #4f46e5, Secondary: #0284c7, Accent: #10b981, Surface: #ffffff) -->
+    <!-- Application Structure Plan: Designed as an engaging interactive learning portal for 1st-semester high school students. It translates complex computing concepts into clear, tangible metaphors (The Burger Kitchen, The Human Body). The SPA consists of 5 modular tabs: 1) Concept Overview & Metaphors, 2) Hardware & Kitchen Metaphor, 3) Software Layers & Execution Flow, 4) Hardware Specs & Performance Simulator, 5) Interactive Diagnostic Quiz & Scenario Solver. This non-linear, practical structure maximizes retention and makes learning fun. -->
+    <!-- Visualization & Content Choices:
+      1. Kitchen Analogy Interactive Card Map -> Goal: Conceptualize Hardware parts -> Method: HTML/CSS Grid with FontAwesome Canvas/Icon visual cards + JS detail popup -> Justification: Relatable real-world mental model for 14-16 year olds.
+      2. Performance Simulator & Chart -> Goal: Understand RAM, SSD, CPU impact -> Method: Chart.js Bar Chart dynamic canvas -> Interaction: Range sliders & dropdowns recalculating scores -> Justification: Live feedback shows why 16GB RAM is better than 4GB.
+      3. Interactive Hardware vs Software Attribute Chart -> Goal: Compare features -> Method: Chart.js Radar/Bar Chart -> Justification: Multi-dimensional visual comparison.
+      4. Peripherals Interactive Classification Game -> Goal: Differentiate Input/Output/Mixed -> Method: JS drag/click matching game -> Justification: Active recall exercise.
+      5. Diagnostic Quiz -> Goal: Assess understanding -> Method: Interactive JS quiz with instant explanation -> Justification: Immediate feedback loop.
+      Confirming NO SVG graphics and NO Mermaid JS used.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        .tab-btn.active {
+            background-color: #4f46e5;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+        .glass-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white text-xl font-bold shadow-md">
+                    <i class="fa-solid fa-laptop-code"></i>
+                </div>
+                <div>
+                    <h1 class="font-heading font-extrabold text-xl text-slate-900 leading-tight">Hardware & Software</h1>
+                    <p class="text-xs text-indigo-600 font-semibold tracking-wide uppercase">Edición Preparatoria • 1er Semestre</p>
+                </div>
+            </div>
+
+            <!-- Mobile menu button -->
+            <button id="mobile-menu-btn" class="md:hidden p-2 text-slate-600 hover:text-indigo-600 focus:outline-none">
+                <i class="fa-solid fa-bars text-2xl"></i>
+            </button>
+
+            <!-- Navigation Tabs -->
+            <nav id="nav-menu" class="hidden md:flex space-x-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+                <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn active px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-house"></i> Inicio & Analogía
+                </button>
+                <button onclick="switchTab('hardware')" id="tab-hardware" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-microchip"></i> Hardware (La Cocina)
+                </button>
+                <button onclick="switchTab('software')" id="tab-software" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group"></i> Software (Capas)
+                </button>
+                <button onclick="switchTab('simulator')" id="tab-simulator" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-sliders"></i> Simulador PC
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-circle-question"></i> Desafíos & Quiz
+                </button>
+            </nav>
+        </div>
+
+        <!-- Mobile Navigation Dropdown -->
+        <div id="mobile-nav" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-2">
+            <button onclick="switchTab('overview'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-lg font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 flex items-center gap-3">
+                <i class="fa-solid fa-house text-indigo-500"></i> Inicio & Analogía
+            </button>
+            <button onclick="switchTab('hardware'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-lg font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 flex items-center gap-3">
+                <i class="fa-solid fa-microchip text-indigo-500"></i> Hardware (La Cocina)
+            </button>
+            <button onclick="switchTab('software'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-lg font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 flex items-center gap-3">
+                <i class="fa-solid fa-layer-group text-indigo-500"></i> Software (Capas)
+            </button>
+            <button onclick="switchTab('simulator'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-lg font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 flex items-center gap-3">
+                <i class="fa-solid fa-sliders text-indigo-500"></i> Simulador PC
+            </button>
+            <button onclick="switchTab('quiz'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-lg font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 flex items-center gap-3">
+                <i class="fa-solid fa-circle-question text-indigo-500"></i> Desafíos & Quiz
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Dynamic Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ================= SECTION 1: OVERVIEW & ANALOGIES ================= -->
+        <section id="sec-overview" class="tab-content animate-fade-in space-y-8">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 text-white p-8 sm:p-12 shadow-xl">
+                <div class="relative z-10 max-w-3xl space-y-4">
+                    <span class="inline-block px-3.5 py-1.5 rounded-full bg-indigo-500/30 text-indigo-200 text-xs font-bold tracking-wider uppercase border border-indigo-400/20">
+                        ¡Bienvenido a la Informática Moderna!
+                    </span>
+                    <h2 class="font-heading text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                        Descubre cómo funciona tu tecnología diaria
+                    </h2>
+                    <p class="text-indigo-100 text-base sm:text-lg leading-relaxed">
+                        ¿Te has preguntado por qué tu celular se frena cuando abres 50 apps, cómo procesa Instagram un filtro en tiempo real o por qué un juego como Fortnite carga más rápido en una consola moderna? Esta aplicación interactiva te lo explica de forma sencilla con ejemplos del mundo real.
+                    </p>
+                    <div class="pt-4 flex flex-wrap gap-4">
+                        <button onclick="switchTab('hardware')" class="px-6 py-3 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-bold transition shadow-lg flex items-center gap-2">
+                            Explorar Hardware <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button onclick="switchTab('simulator')" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold backdrop-blur transition border border-white/20 flex items-center gap-2">
+                            Probar Simulador <i class="fa-solid fa-gamepad"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Introductory Explanation Section -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-4">
+                <h3 class="font-heading text-2xl font-bold text-slate-900 flex items-center gap-3">
+                    <i class="fa-solid fa-compass text-indigo-600"></i> Propósito del Portal Educativo
+                </h3>
+                <p class="text-slate-600 leading-relaxed">
+                    En el primer semestre de preparatoria, comprender la diferencia entre <strong>Hardware</strong> (la infraestructura física) y <strong>Software</strong> (las instrucciones lógicas) es el cimiento de la cultura digital. Ambos elementos existen en una relación de interdependencia absoluta: el hardware no puede actuar sin software, y el software no tiene dónde ejecutarse sin hardware.
+                </p>
+            </div>
+
+            <!-- The Big Metaphors Toggle Interactive Card -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                    <div>
+                        <h3 class="font-heading text-2xl font-bold text-slate-900">Analogías para Entenderlo al Instante</h3>
+                        <p class="text-slate-500 text-sm">Selecciona una analogía para visualizar la relación entre lo físico y lo intangible.</p>
+                    </div>
+                    <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200">
+                        <button id="btn-ana-body" onclick="setAnalogy('body')" class="px-4 py-2 rounded-lg text-sm font-bold transition bg-indigo-600 text-white shadow">
+                            <i class="fa-solid fa-child-reaching"></i> El Cuerpo Humano
+                        </button>
+                        <button id="btn-ana-music" onclick="setAnalogy('music')" class="px-4 py-2 rounded-lg text-sm font-bold transition text-slate-600 hover:text-indigo-600">
+                            <i class="fa-solid fa-music"></i> La Música
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Metaphor View -->
+                <div id="analogy-display" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Golden Rule Callout -->
+            <div class="p-6 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xl shrink-0 shadow">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <div>
+                    <h4 class="font-heading text-lg font-bold text-amber-900">La Regla de Oro Informática</h4>
+                    <p class="text-amber-800 text-sm sm:text-base mt-1">
+                        El <strong>hardware</strong> sin software es solo una caja inerte de metal, plástico y silicio. El <strong>software</strong> sin hardware es solo un conjunto de ideas e instrucciones abstractas sin ningún lugar donde ejecutarse.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= SECTION 2: HARDWARE (LA COCINA INFORMÁTICA) ================= -->
+        <section id="sec-hardware" class="tab-content hidden animate-fade-in space-y-8">
+            <!-- Section Intro -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-4">
+                <div class="flex items-center gap-3 text-indigo-600 font-bold uppercase text-xs tracking-wider">
+                    <i class="fa-solid fa-microchip"></i> Parte I: Lo Tangible
+                </div>
+                <h2 class="font-heading text-3xl font-extrabold text-slate-900">El Hardware: Componentes e Infraestructura Física</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    El hardware es todo aquello que puedes tocar físicamente. Si se cae al suelo, se rompe. Para entender cómo interactúan las piezas internas dentro de una computadora o celular, utilizaremos la analogía de <strong>La Cocina de Hamburguesas</strong>.
+                </p>
+            </div>
+
+            <!-- Interactive Kitchen Diagram / Cards -->
+            <div class="space-y-4">
+                <h3 class="font-heading text-xl font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-utensils text-indigo-600"></i> La Analogía de la Cocina Informática (Haz clic para inspeccionar)
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- CPU Card -->
+                    <div onclick="selectHardwareCard('cpu')" class="hw-card cursor-pointer glass-card rounded-2xl p-6 hover:border-indigo-500 hover:shadow-lg transition group relative">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl font-bold mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <span class="inline-block px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 text-xs font-bold mb-2">Procesamiento</span>
+                        <h4 class="font-heading text-xl font-bold text-slate-900">CPU (Procesador)</h4>
+                        <p class="text-sm text-indigo-600 font-semibold mt-1">"El Chef Ejecutivo"</p>
+                        <p class="text-slate-600 text-sm mt-2 line-clamp-2">Calcula la velocidad, físicas del personaje y toma decisiones lógicas.</p>
+                        <div class="mt-4 text-xs font-bold text-indigo-600 flex items-center gap-1 group-hover:underline">
+                            Ver detalles y ejemplos <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </div>
+                    </div>
+
+                    <!-- RAM Card -->
+                    <div onclick="selectHardwareCard('ram')" class="hw-card cursor-pointer glass-card rounded-2xl p-6 hover:border-indigo-500 hover:shadow-lg transition group relative">
+                        <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl font-bold mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-memory"></i>
+                        </div>
+                        <span class="inline-block px-2.5 py-1 rounded-md bg-sky-50 text-sky-700 text-xs font-bold mb-2">Memoria Primaria</span>
+                        <h4 class="font-heading text-xl font-bold text-slate-900">Memoria RAM</h4>
+                        <p class="text-sm text-sky-600 font-semibold mt-1">"La Mesa de Trabajo"</p>
+                        <p class="text-slate-600 text-sm mt-2 line-clamp-2">Guarda temporalmente las apps abiertas justo ahora. Es memoria volátil.</p>
+                        <div class="mt-4 text-xs font-bold text-sky-600 flex items-center gap-1 group-hover:underline">
+                            Ver detalles y ejemplos <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </div>
+                    </div>
+
+                    <!-- Storage Card -->
+                    <div onclick="selectHardwareCard('storage')" class="hw-card cursor-pointer glass-card rounded-2xl p-6 hover:border-indigo-500 hover:shadow-lg transition group relative">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-bold mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-hard-drive"></i>
+                        </div>
+                        <span class="inline-block px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 text-xs font-bold mb-2">Almacenamiento Secundario</span>
+                        <h4 class="font-heading text-xl font-bold text-slate-900">SSD / HDD</h4>
+                        <p class="text-sm text-emerald-600 font-semibold mt-1">"La Bodega / Almacén"</p>
+                        <p class="text-slate-600 text-sm mt-2 line-clamp-2">Guarda tus fotos, juegos y tareas de forma permanente sin borrarse.</p>
+                        <div class="mt-4 text-xs font-bold text-emerald-600 flex items-center gap-1 group-hover:underline">
+                            Ver detalles y ejemplos <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </div>
+                    </div>
+
+                    <!-- GPU Card -->
+                    <div onclick="selectHardwareCard('gpu')" class="hw-card cursor-pointer glass-card rounded-2xl p-6 hover:border-indigo-500 hover:shadow-lg transition group relative">
+                        <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-2xl font-bold mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-palette"></i>
+                        </div>
+                        <span class="inline-block px-2.5 py-1 rounded-md bg-purple-50 text-purple-700 text-xs font-bold mb-2">Gráficos & IA</span>
+                        <h4 class="font-heading text-xl font-bold text-slate-900">GPU (Tarjeta Gráfica)</h4>
+                        <p class="text-sm text-purple-600 font-semibold mt-1">"El Artista Especializado"</p>
+                        <p class="text-slate-600 text-sm mt-2 line-clamp-2">Dibuja imágenes 3D, sombras, fotogramas por segundo y video en alta resolución.</p>
+                        <div class="mt-4 text-xs font-bold text-purple-600 flex items-center gap-1 group-hover:underline">
+                            Ver detalles y ejemplos <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </div>
+                    </div>
+
+                    <!-- Motherboard Card -->
+                    <div onclick="selectHardwareCard('motherboard')" class="hw-card cursor-pointer glass-card rounded-2xl p-6 hover:border-indigo-500 hover:shadow-lg transition group relative">
+                        <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl font-bold mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-network-wired"></i>
+                        </div>
+                        <span class="inline-block px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 text-xs font-bold mb-2">Interconexión</span>
+                        <h4 class="font-heading text-xl font-bold text-slate-900">Tarjeta Madre</h4>
+                        <p class="text-sm text-amber-600 font-semibold mt-1">"El Sistema Nervioso / Las Carreteras"</p>
+                        <p class="text-slate-600 text-sm mt-2 line-clamp-2">Placa donde se conectan todos los chips para comunicarse por impulsos eléctricos.</p>
+                        <div class="mt-4 text-xs font-bold text-amber-600 flex items-center gap-1 group-hover:underline">
+                            Ver detalles y ejemplos <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </div>
+                    </div>
+
+                    <!-- SSD vs HDD Comparison Card -->
+                    <div onclick="selectHardwareCard('ssd_vs_hdd')" class="hw-card cursor-pointer glass-card rounded-2xl p-6 border-2 border-indigo-200 bg-indigo-50/50 hover:border-indigo-500 hover:shadow-lg transition group relative">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-2xl font-bold mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <span class="inline-block px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold mb-2">Comparativa Clave</span>
+                        <h4 class="font-heading text-xl font-bold text-slate-900">SSD vs. HDD</h4>
+                        <p class="text-sm text-indigo-700 font-semibold mt-1">"La Velocidad de Carga"</p>
+                        <p class="text-slate-600 text-sm mt-2 line-clamp-2">Descubre por qué un SSD abre juegos en 3 segundos mientras un HDD tarda minutos.</p>
+                        <div class="mt-4 text-xs font-bold text-indigo-700 flex items-center gap-1 group-hover:underline">
+                            Comparar velocidades <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detail Modal Container for Selected Card -->
+            <div id="hw-detail-panel" class="hidden glass-card rounded-2xl p-6 sm:p-8 border-2 border-indigo-500 animate-fade-in relative">
+                <button onclick="closeHwDetail()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div id="hw-detail-content">
+                    <!-- Dynamic details inserted here -->
+                </div>
+            </div>
+
+            <!-- Peripherals Classifier Game -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Juego Interactivo</span>
+                    <h3 class="font-heading text-2xl font-bold text-slate-900">Clasificador de Periféricos</h3>
+                    <p class="text-slate-600 text-sm mt-1">Los periféricos te permiten interactuar con el equipo. Haz clic en cada periférico para clasificarlo correctamente.</p>
+                </div>
+
+                <div id="peripherals-game" class="space-y-6">
+                    <div id="peripheral-item-box" class="p-6 rounded-2xl bg-slate-100 border border-slate-200 text-center space-y-3">
+                        <div id="p-icon" class="text-4xl text-indigo-600"><i class="fa-solid fa-keyboard"></i></div>
+                        <h4 id="p-name" class="font-heading text-xl font-bold text-slate-900">Teclado Gamer</h4>
+                        <p id="p-desc" class="text-slate-600 text-sm max-w-md mx-auto">Envía letras y comandos desde tus dedos hacia la computadora.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <button onclick="guessPeripheral('entrada')" class="p-4 rounded-xl border-2 border-indigo-200 hover:border-indigo-600 bg-indigo-50/50 hover:bg-indigo-100/50 text-indigo-900 font-bold transition flex flex-col items-center gap-2">
+                            <i class="fa-solid fa-right-to-bracket text-2xl text-indigo-600"></i>
+                            <span>Entrada (Input)</span>
+                            <span class="text-xs font-normal text-slate-500">Envía datos AL equipo</span>
+                        </button>
+
+                        <button onclick="guessPeripheral('salida')" class="p-4 rounded-xl border-2 border-sky-200 hover:border-sky-600 bg-sky-50/50 hover:bg-sky-100/50 text-sky-900 font-bold transition flex flex-col items-center gap-2">
+                            <i class="fa-solid fa-right-from-bracket text-2xl text-sky-600"></i>
+                            <span>Salida (Output)</span>
+                            <span class="text-xs font-normal text-slate-500">Muestra datos DEL equipo</span>
+                        </button>
+
+                        <button onclick="guessPeripheral('mixto')" class="p-4 rounded-xl border-2 border-purple-200 hover:border-purple-600 bg-purple-50/50 hover:bg-purple-100/50 text-purple-900 font-bold transition flex flex-col items-center gap-2">
+                            <i class="fa-solid fa-arrow-rotate-left text-2xl text-purple-600"></i>
+                            <span>Mixto / E/S</span>
+                            <span class="text-xs font-normal text-slate-500">Envía y recibe al mismo tiempo</span>
+                        </button>
+                    </div>
+
+                    <div id="p-feedback" class="hidden p-4 rounded-xl text-center font-bold"></div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= SECTION 3: SOFTWARE (CAPAS DE CÓDIGO) ================= -->
+        <section id="sec-software" class="tab-content hidden animate-fade-in space-y-8">
+            <!-- Section Intro -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-4">
+                <div class="flex items-center gap-3 text-sky-600 font-bold uppercase text-xs tracking-wider">
+                    <i class="fa-solid fa-layer-group"></i> Parte II: Lo Intangible
+                </div>
+                <h2 class="font-heading text-3xl font-extrabold text-slate-900">El Software: Las Instrucciones Invisibles</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    El software es el conjunto de programas, rutinas y líneas de código que le dicen al hardware exactamente qué hacer. Se organiza en <strong>capas de abstracción</strong>: cada capa se apoya en la inferior para que el usuario pueda interactuar fácilmente.
+                </p>
+            </div>
+
+            <!-- Software Layers Visual Explorer -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Layer 1: Software de Sistema -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-indigo-600 space-y-4">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl font-bold">
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 text-xs font-bold">Capa 1 • Base</span>
+                    <h3 class="font-heading text-xl font-bold text-slate-900">1. Software de Sistema</h3>
+                    <p class="text-xs font-bold text-indigo-600 uppercase">"El Director de Orquesta"</p>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Es el programa maestro que administra los recursos físicos (RAM, CPU, pantalla) y permite que otras apps funcionen sin chocar entre sí.
+                    </p>
+                    <div class="p-3 bg-slate-50 rounded-xl space-y-1 text-xs">
+                        <p class="font-bold text-slate-700">Ejemplos Reales:</p>
+                        <p class="text-slate-600">• Windows 11, Android, iOS, macOS, Linux.</p>
+                        <p class="text-slate-600">• Controladores de pantalla y cámara.</p>
+                    </div>
+                </div>
+
+                <!-- Layer 2: Software de Aplicación -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-sky-600 space-y-4">
+                    <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl font-bold">
+                        <i class="fa-solid fa-icons"></i>
+                    </div>
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-sky-50 text-sky-700 text-xs font-bold">Capa 2 • Usuario</span>
+                    <h3 class="font-heading text-xl font-bold text-slate-900">2. Software de Aplicación</h3>
+                    <p class="text-xs font-bold text-sky-600 uppercase">"Tus Herramientas Diarias"</p>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Son los programas diseñados específicamente para que nosotros los usuarios realicemos tareas, nos entretengamos o trabajemos.
+                    </p>
+                    <div class="p-3 bg-slate-50 rounded-xl space-y-1 text-xs">
+                        <p class="font-bold text-slate-700">Ejemplos Reales:</p>
+                        <p class="text-slate-600">• TikTok, WhatsApp, Discord, Instagram.</p>
+                        <p class="text-slate-600">• Minecraft, Roblox, Spotify, Word, Canva.</p>
+                    </div>
+                </div>
+
+                <!-- Layer 3: Software de Programación -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-emerald-600 space-y-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-bold">
+                        <i class="fa-solid fa-code"></i>
+                    </div>
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 text-xs font-bold">Capa 3 • Creadores</span>
+                    <h3 class="font-heading text-xl font-bold text-slate-900">3. Software de Programación</h3>
+                    <p class="text-xs font-bold text-emerald-600 uppercase">"Las Herramientas de Creación"</p>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Programas y editores de código utilizados por desarrolladores para construir aplicaciones, videojuegos o inteligencia artificial.
+                    </p>
+                    <div class="p-3 bg-slate-50 rounded-xl space-y-1 text-xs">
+                        <p class="font-bold text-slate-700">Ejemplos Reales:</p>
+                        <p class="text-slate-600">• Python, JavaScript, Scratch, C++.</p>
+                        <p class="text-slate-600">• Visual Studio Code, PyCharm.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Execution Flow Simulator -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Simulación Paso a Paso</span>
+                    <h3 class="font-heading text-2xl font-bold text-slate-900">¿Qué pasa cuando abres la cámara en Instagram?</h3>
+                    <p class="text-slate-600 text-sm mt-1">Haz clic en "Siguiente Paso" para ver cómo viajan las instrucciones desde la pantalla hasta el chip de la cámara.</p>
+                </div>
+
+                <!-- Step Flow Box -->
+                <div class="p-6 rounded-2xl bg-slate-900 text-white space-y-4 relative overflow-hidden">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <span id="flow-step-num" class="px-3 py-1 rounded-full bg-indigo-500 text-white text-xs font-bold uppercase">Paso 1 de 4</span>
+                        <span id="flow-layer-tag" class="text-xs text-indigo-300 font-semibold">Capa: Usuario</span>
+                    </div>
+
+                    <div class="min-h-[100px] flex flex-col justify-center space-y-2">
+                        <h4 id="flow-title" class="text-xl font-bold text-white">1. Tocas el icono en la pantalla</h4>
+                        <p id="flow-desc" class="text-slate-300 text-sm leading-relaxed">Tu dedo presiona la pantalla táctil sobre el icono de Instagram. La pantalla (hardware de entrada) envía la coordenada x,y del toque.</p>
+                    </div>
+
+                    <div class="flex justify-between items-center pt-2">
+                        <button onclick="prevFlowStep()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition">
+                            <i class="fa-solid fa-chevron-left"></i> Anterior
+                        </button>
+                        <button onclick="nextFlowStep()" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition flex items-center gap-2">
+                            Siguiente Paso <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= SECTION 4: HARDWARE SIMULATOR ================= -->
+        <section id="sec-simulator" class="tab-content hidden animate-fade-in space-y-8">
+            <!-- Section Intro -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-4">
+                <div class="flex items-center gap-3 text-emerald-600 font-bold uppercase text-xs tracking-wider">
+                    <i class="fa-solid fa-sliders"></i> Laboratorio Interactivo
+                </div>
+                <h2 class="font-heading text-3xl font-extrabold text-slate-900">Simulador de Rendimiento PC / Smartphone</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    Ajusta los componentes del equipo (RAM, Tipo de Almacenamiento y Procesador) para observar cómo cambia el rendimiento en escenarios reales como <strong>Gaming (Fortnite/Free Fire)</strong>, <strong>Multitarea (30 pestañas + Discord)</strong> y <strong>Renderizado de Video (TikTok 4K)</strong>.
+                </p>
+            </div>
+
+            <!-- Controls & Results Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Controls Column -->
+                <div class="lg:col-span-5 glass-card rounded-2xl p-6 space-y-6">
+                    <h3 class="font-heading text-xl font-bold text-slate-900 border-b border-slate-200 pb-3">
+                        <i class="fa-solid fa-wrench text-indigo-600"></i> Configurar Componentes
+                    </h3>
+
+                    <!-- RAM Selector Slider -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <label class="font-bold text-sm text-slate-800">Memoria RAM:</label>
+                            <span id="sim-ram-val" class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-extrabold">8 GB</span>
+                        </div>
+                        <input type="range" id="sim-ram" min="1" max="4" step="1" value="2" oninput="updateSimulator()" class="w-full accent-indigo-600 cursor-pointer">
+                        <div class="flex justify-between text-[11px] text-slate-400 font-semibold">
+                            <span>4 GB (Básico)</span>
+                            <span>8 GB</span>
+                            <span>16 GB</span>
+                            <span>32 GB (Pro)</span>
+                        </div>
+                    </div>
+
+                    <!-- Storage Type Dropdown -->
+                    <div class="space-y-2">
+                        <label class="font-bold text-sm text-slate-800">Tipo de Almacenamiento:</label>
+                        <select id="sim-storage" onchange="updateSimulator()" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 font-semibold text-sm text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <option value="hdd">HDD Mecánico (Antiguo y Lento)</option>
+                            <option value="sata_ssd">SSD SATA (Rápido)</option>
+                            <option value="nvme_ssd" selected>SSD NVMe M.2 (Ultra Rápido)</option>
+                        </select>
+                    </div>
+
+                    <!-- CPU Cores Selector -->
+                    <div class="space-y-2">
+                        <label class="font-bold text-sm text-slate-800">Procesador (CPU Cores):</label>
+                        <select id="sim-cpu" onchange="updateSimulator()" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 font-semibold text-sm text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <option value="2">2 Núcleos (Básico de entrada)</option>
+                            <option value="4" selected>4 Núcleos (Estándar escolar)</option>
+                            <option value="8">8 Núcleos (Gamer / Creador)</option>
+                        </select>
+                    </div>
+
+                    <!-- Diagnosis Box -->
+                    <div id="sim-bottleneck-box" class="p-4 rounded-xl bg-slate-100 border border-slate-200 space-y-1 text-xs">
+                        <!-- Calculated in JS -->
+                    </div>
+                </div>
+
+                <!-- Visualization & Gauges Column -->
+                <div class="lg:col-span-7 glass-card rounded-2xl p-6 space-y-6">
+                    <h3 class="font-heading text-xl font-bold text-slate-900 border-b border-slate-200 pb-3">
+                        <i class="fa-solid fa-chart-simple text-indigo-600"></i> Rendimiento Estimado
+                    </h3>
+
+                    <!-- Game Performance Meter -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-sm font-bold">
+                            <span class="text-slate-800"><i class="fa-solid fa-gamepad text-indigo-500"></i> Videojuegos (FPS & Fluidez)</span>
+                            <span id="score-gaming-val" class="text-indigo-600">75%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-3.5 rounded-full overflow-hidden p-0.5 border border-slate-200">
+                            <div id="score-gaming-bar" class="h-full bg-gradient-to-r from-indigo-500 to-indigo-600 rounded-full transition-all duration-500" style="width: 75%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Multitask Performance Meter -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-sm font-bold">
+                            <span class="text-slate-800"><i class="fa-solid fa-window-restore text-sky-500"></i> Multitarea (Muchas Apps Abiertas)</span>
+                            <span id="score-multi-val" class="text-sky-600">60%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-3.5 rounded-full overflow-hidden p-0.5 border border-slate-200">
+                            <div id="score-multi-bar" class="h-full bg-gradient-to-r from-sky-400 to-sky-600 rounded-full transition-all duration-500" style="width: 60%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Boot/Load Speed Meter -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-sm font-bold">
+                            <span class="text-slate-800"><i class="fa-solid fa-bolt text-emerald-500"></i> Velocidad de Carga y Encendido</span>
+                            <span id="score-speed-val" class="text-emerald-600">90%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-3.5 rounded-full overflow-hidden p-0.5 border border-slate-200">
+                            <div id="score-speed-bar" class="h-full bg-gradient-to-r from-emerald-400 to-emerald-600 rounded-full transition-all duration-500" style="width: 90%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Chart Container -->
+                    <div class="pt-4 border-t border-slate-100">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Tiempo estimado de encendido del equipo (Segundos):</h4>
+                        <div class="chart-container">
+                            <canvas id="bootTimeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= SECTION 5: QUIZ & SCENARIOS ================= -->
+        <section id="sec-quiz" class="tab-content hidden animate-fade-in space-y-8">
+            <!-- Section Intro -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-4">
+                <div class="flex items-center gap-3 text-indigo-600 font-bold uppercase text-xs tracking-wider">
+                    <i class="fa-solid fa-circle-question"></i> Evaluación & Casos
+                </div>
+                <h2 class="font-heading text-3xl font-extrabold text-slate-900">Pon a Prueba tus Conocimientos</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    Responde estas preguntas de opción múltiple basadas en escenarios del mundo real. Recibirás retroalimentación e información explicativa inmediata.
+                </p>
+            </div>
+
+            <!-- Quiz Card Box -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                <div class="flex justify-between items-center border-b border-slate-200 pb-4">
+                    <span id="quiz-progress-text" class="text-xs font-bold uppercase text-indigo-600">Pregunta 1 de 4</span>
+                    <span id="quiz-score-badge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">Puntaje: 0/4</span>
+                </div>
+
+                <div id="quiz-container" class="space-y-6">
+                    <h3 id="quiz-question" class="font-heading text-xl font-bold text-slate-900">
+                        <!-- Question text inserted by JS -->
+                    </h3>
+
+                    <div id="quiz-options" class="space-y-3">
+                        <!-- Options inserted by JS -->
+                    </div>
+
+                    <div id="quiz-explanation" class="hidden p-4 rounded-xl border font-semibold text-sm">
+                        <!-- Explanation inserted by JS -->
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition flex items-center gap-2">
+                            Siguiente Pregunta <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quiz Completion Screen (Hidden initially) -->
+                <div id="quiz-results" class="hidden text-center py-8 space-y-4">
+                    <div class="w-20 h-20 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-4xl mx-auto shadow-inner">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h3 class="font-heading text-3xl font-extrabold text-slate-900">¡Cuestionario Completado!</h3>
+                    <p id="quiz-final-score" class="text-lg text-slate-600">Obtuviste 4 de 4 respuestas correctas.</p>
+                    <button onclick="restartQuiz()" class="px-6 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-500 transition">
+                        <i class="fa-solid fa-rotate-right"></i> Intentar de nuevo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Practical Troubleshooting Challenge Section -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Desafío Técnico</span>
+                    <h3 class="font-heading text-2xl font-bold text-slate-900">Diagnostica el Problema de la Computadora</h3>
+                    <p class="text-slate-600 text-sm mt-1">Lee los casos cotidianos y descubre qué componente es el culpable.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Case 1 -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                        <div class="flex items-center gap-2 text-slate-900 font-bold">
+                            <i class="fa-solid fa-mobile-screen text-amber-500"></i> Caso 1: Celular sin Espacio
+                        </div>
+                        <p class="text-slate-600 text-xs sm:text-sm">
+                            "Intento grabar un video de TikTok y me sale una notificación diciendo que no hay almacenamiento. Borro la app de Spotify pero la música sigue saturada."
+                        </p>
+                        <div class="pt-2 border-t border-slate-200 flex justify-between items-center text-xs">
+                            <span class="font-bold text-slate-500">¿Qué componente falló?</span>
+                            <button onclick="alert('¡Correcto! El Almacenamiento Interno (NAND Flash / SSD) está lleno. Necesitas liberar gigabytes permanentes o usar una tarjeta MicroSD.')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white font-bold hover:bg-amber-600 transition">
+                                Ver Diagnóstico
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Case 2 -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                        <div class="flex items-center gap-2 text-slate-900 font-bold">
+                            <i class="fa-solid fa-headset text-indigo-500"></i> Caso 2: Juego Abierto + Discord
+                        </div>
+                        <p class="text-slate-600 text-xs sm:text-sm">
+                            "Cuando juego solo, corre perfecto. Pero si abro Discord para hablar con mi squad y Chrome con una guía, el juego se traba horrible."
+                        </p>
+                        <div class="pt-2 border-t border-slate-200 flex justify-between items-center text-xs">
+                            <span class="font-bold text-slate-500">¿Qué componente falló?</span>
+                            <button onclick="alert('¡Correcto! Falta Memoria RAM. Al mantener varias apps abiertas simultáneamente, la mesa de trabajo se llena y la computadora colapsa.')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold hover:bg-indigo-500 transition">
+                                Ver Diagnóstico
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+            <div class="flex items-center space-x-2 text-white font-semibold">
+                <i class="fa-solid fa-graduation-cap text-indigo-400 text-base"></i>
+                <span>Guía Didáctica de Hardware y Software • Primer Semestre</span>
+            </div>
+            <p>© 2026 Portal Educativo de Informática Básica. Diseñado para estudiantes de preparatoria.</p>
+        </div>
+    </footer>
+
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        /* ================= NAVIGATION LOGIC ================= */
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            
+            // Remove active class from buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+            // Show selected tab content
+            const targetSec = document.getElementById('sec-' + tabId);
+            if(targetSec) targetSec.classList.remove('hidden');
+
+            // Highlight button
+            const targetBtn = document.getElementById('tab-' + tabId);
+            if(targetBtn) targetBtn.classList.add('active');
+
+            // Resize charts if switching to simulator tab
+            if(tabId === 'simulator' && bootChart) {
+                setTimeout(() => bootChart.resize(), 50);
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-nav');
+            menu.classList.toggle('hidden');
+        }
+
+        document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
+
+
+        /* ================= OVERVIEW METAPHORS LOGIC ================= */
+        const analogiesData = {
+            body: {
+                hwTitle: "Hardware = El Cuerpo Humano",
+                hwItems: [
+                    "El Cerebro físico (Chips, Circuitos)",
+                    "Los Ojos, Oídos y Manos (Periféricos)",
+                    "Los Huesos y la Piel (Chasis y Placas)",
+                    "Puedes tocarlo físicamente."
+                ],
+                swTitle: "Software = Los Pensamientos y Recuerdos",
+                swItems: [
+                    "Tus aprendizajes e idiomas",
+                    "Las instrucciones que le dicen a las manos qué mover",
+                    "No puedes tocar un pensamiento con los dedos",
+                    "Ocupa memoria pero no pesa físicamente."
+                ]
+            },
+            music: {
+                hwTitle: "Hardware = El Reproductor y Audífonos",
+                hwItems: [
+                    "Tu smartphone físico o bocina Bluetooth",
+                    "Los cables y la pantalla de cristal",
+                    "Los botones de volumen",
+                    "Si lo tiras de la mesa, se puede romper."
+                ],
+                swTitle: "Software = La Canción (MP3 / Spotify)",
+                swItems: [
+                    "La música grabado en código digital",
+                    "La lista de reproducción (Playlist)",
+                    "Los algoritmos de recomendación",
+                    "Puedes cambiar de canción sin cambiar de celular."
+                ]
+            }
+        };
+
+        function setAnalogy(type) {
+            const display = document.getElementById('analogy-display');
+            const data = analogiesData[type];
+
+            const btnBody = document.getElementById('btn-ana-body');
+            const btnMusic = document.getElementById('btn-ana-music');
+
+            if(type === 'body') {
+                btnBody.className = "px-4 py-2 rounded-lg text-sm font-bold transition bg-indigo-600 text-white shadow";
+                btnMusic.className = "px-4 py-2 rounded-lg text-sm font-bold transition text-slate-600 hover:text-indigo-600";
+            } else {
+                btnMusic.className = "px-4 py-2 rounded-lg text-sm font-bold transition bg-indigo-600 text-white shadow";
+                btnBody.className = "px-4 py-2 rounded-lg text-sm font-bold transition text-slate-600 hover:text-indigo-600";
+            }
+
+            display.innerHTML = `
+                <div class="p-6 rounded-2xl bg-indigo-50/70 border border-indigo-100 space-y-3">
+                    <h4 class="font-heading font-bold text-lg text-indigo-900">${data.hwTitle}</h4>
+                    <ul class="space-y-2 text-sm text-slate-700">
+                        ${data.hwItems.map(item => `<li class="flex items-center gap-2"><i class="fa-solid fa-check text-indigo-600 text-xs"></i> ${item}</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="p-6 rounded-2xl bg-sky-50/70 border border-sky-100 space-y-3">
+                    <h4 class="font-heading font-bold text-lg text-sky-900">${data.swTitle}</h4>
+                    <ul class="space-y-2 text-sm text-slate-700">
+                        ${data.swItems.map(item => `<li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-600 text-xs"></i> ${item}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        // Initialize analogy view
+        setAnalogy('body');
+
+
+        /* ================= HARDWARE DETAILS LOGIC ================= */
+        const hwCardDetails = {
+            cpu: {
+                title: "CPU (Procesador) – El Chef Ejecutivo",
+                type: "Unidad Central de Procesamiento",
+                desc: "Es el cerebro de la computadora. Ejecuta los cálculos matemáticos, procesa las instrucciones del sistema operativo y toma decisiones lógicas a velocidades de miles de millones de operaciones por segundo.",
+                example: "Intel Core i5 / i7, AMD Ryzen 5, Apple M2 / M3, Qualcomm Snapdragon en smartphones.",
+                prepAnalogy: "En la cocina, el Chef toma los pedidos, calcula la receta y organiza a los ayudantes."
+            },
+            ram: {
+                title: "Memoria RAM – La Mesa de Trabajo",
+                type: "Memoria de Acceso Aleatorio (Volátil)",
+                desc: "Es la memoria rápida de trabajo inmediato. Mantiene activas las apps que tienes abiertas justo ahora. Si apagas el equipo, la memoria RAM se vacía por completo.",
+                example: "8 GB, 16 GB o 32 GB DDR4 / DDR5.",
+                prepAnalogy: "Si tienes una mesa pequeña (poca RAM) y quieres preparar 5 platillos a la vez (TikTok, Discord, Spotify, Juego, YouTube), los ingredientes se amontonan y colapsas."
+            },
+            storage: {
+                title: "Almacenamiento (SSD / HDD) – La Bodega",
+                type: "Almacenamiento Secundario No Volátil",
+                desc: "Guarda tus fotos, documentos, archivos de juegos y aplicaciones de forma permanente. Aunque apagues el teléfono o la PC, nada se borra.",
+                example: "SSD NVMe M.2 de 512GB / 1TB o Disco Duro Mecánico (HDD).",
+                prepAnalogy: "Es la alacena donde guardas los sacos de harina y latas. Aunque cierres el restaurante de noche, los insumos siguen ahí al día siguiente."
+            },
+            gpu: {
+                title: "GPU (Tarjeta Gráfica) – El Artista Especializado",
+                type: "Unidad de Procesamiento Gráfico",
+                desc: "Diseñada para cálculos matemáticos masivos en paralelo. Se encarga de dibujar texturas 3D, sombras, luces e imágenes en movimiento a 60, 120 o más fotogramas por segundo.",
+                example: "NVIDIA GeForce RTX 4060, AMD Radeon, GPUs integradas Apple Silicon.",
+                prepAnalogy: "Es el repostero o artista experto encargado exclusivamente de emplatar con una estética impecable."
+            },
+            motherboard: {
+                title: "Tarjeta Madre – El Sistema Nervioso",
+                type: "Placa Base o Motherboard",
+                desc: "Es el circuito impreso principal donde se conectan la CPU, la RAM, el SSD y la tarjeta gráfica. Contiene las pistas de cobre (buses) por donde viajan los impulsos eléctricos.",
+                example: "Motherboards ATX/Micro-ATX ASUS, MSI, Gigabyte.",
+                prepAnalogy: "Las autopistas y pasillos de la cocina por donde los ayudantes llevan ingredientes de un lado a otro."
+            },
+            ssd_vs_hdd: {
+                title: "Comparativa Clave: SSD vs HDD",
+                type: "Tecnología de Lectura",
+                desc: "El HDD (Disco Duro Mecánico) usa discos giratorios magnéticos con una aguja física (lento). El SSD (Unidad de Estado Sólido) usa microchips de memoria flash sin partes móviles (ultra rápido).",
+                example: "Un SSD es hasta 10 veces más rápido que un HDD tradicional.",
+                prepAnalogy: "HDD = Un almacén desordenado donde tienes que buscar caja por caja a pie. SSD = Un robot que te entrega el ingrediente al instante."
+            }
+        };
+
+        function selectHardwareCard(key) {
+            const panel = document.getElementById('hw-detail-panel');
+            const content = document.getElementById('hw-detail-content');
+            const data = hwCardDetails[key];
+
+            content.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold uppercase">${data.type}</span>
+                    </div>
+                    <h3 class="font-heading text-2xl font-bold text-slate-900">${data.title}</h3>
+                    <p class="text-slate-700 leading-relaxed text-sm sm:text-base">${data.desc}</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-xs font-bold text-indigo-600 uppercase">Ejemplos Reales</span>
+                            <p class="text-slate-800 font-semibold text-sm mt-1">${data.example}</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-100">
+                            <span class="text-xs font-bold text-indigo-800 uppercase">En la Cocina Informática</span>
+                            <p class="text-slate-700 text-sm mt-1">${data.prepAnalogy}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            panel.classList.remove('hidden');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closeHwDetail() {
+            document.getElementById('hw-detail-panel').classList.add('hidden');
+        }
+
+
+        /* ================= PERIPHERALS GAME LOGIC ================= */
+        const peripheralsList = [
+            { name: "Teclado Gamer", icon: "fa-keyboard", type: "entrada", desc: "Envía letras, números y atajos al procesador." },
+            { name: "Monitor 144Hz", icon: "fa-desktop", type: "salida", desc: "Muestra la señal de video generada por la GPU." },
+            { name: "Pantalla Táctil del Celular", icon: "fa-mobile-screen-button", type: "mixto", desc: "Muestra la imagen (salida) y recibe tus toques de dedos (entrada)." },
+            { name: "Micrófono USB", icon: "fa-microphone", type: "entrada", desc: "Capta la onda de tu voz y la convierte en audio digital." },
+            { name: "Audífonos Bluetooth", icon: "fa-headphones", type: "salida", desc: "Recibe las frecuencias de sonido emitidas por el equipo." },
+            { name: "Casco de Realidad Virtual (Meta Quest)", icon: "fa-vr-cardboard", type: "mixto", desc: "Muestra video 3D en los ojos y rastrea los movimientos de tu cabeza." }
+        ];
+
+        let currentPIndex = 0;
+
+        function updatePeripheralCard() {
+            const item = peripheralsList[currentPIndex];
+            document.getElementById('p-icon').innerHTML = `<i class="fa-solid ${item.icon}"></i>`;
+            document.getElementById('p-name').innerText = item.name;
+            document.getElementById('p-desc').innerText = item.desc;
+            document.getElementById('p-feedback').classList.add('hidden');
+        }
+
+        function guessPeripheral(selectedType) {
+            const item = peripheralsList[currentPIndex];
+            const feedback = document.getElementById('p-feedback');
+
+            feedback.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+
+            if(selectedType === item.type) {
+                feedback.classList.add('bg-emerald-100', 'text-emerald-800');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check"></i> ¡Correcto! El dispositivo "${item.name}" es de tipo <strong>${item.type.toUpperCase()}</strong>.`;
+            } else {
+                feedback.classList.add('bg-rose-100', 'text-rose-800');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Incorrecto. El dispositivo "${item.name}" en realidad es de tipo <strong>${item.type.toUpperCase()}</strong>.`;
+            }
+
+            setTimeout(() => {
+                currentPIndex = (currentPIndex + 1) % peripheralsList.length;
+                updatePeripheralCard();
+            }, 1800);
+        }
+
+        updatePeripheralCard();
+
+
+        /* ================= SOFTWARE FLOW SIMULATOR LOGIC ================= */
+        const flowSteps = [
+            {
+                num: "Paso 1 de 4",
+                layer: "Capa: Usuario & Periférico",
+                title: "1. Tocas la pantalla o haces clic",
+                desc: "Tu dedo presiona la pantalla táctil sobre el icono de la app. El hardware receptor genera un impulso eléctrico con las coordenadas del toque."
+            },
+            {
+                num: "Paso 2 de 4",
+                layer: "Capa: Sistema Operativo (Android / iOS)",
+                title: "2. El Sistema Operativo procesa el evento",
+                desc: "Android o iOS recibe la orden, verifica que la app tenga permisos de cámara y le asigna un espacio de Memoria RAM para ejecutarse."
+            },
+            {
+                num: "Paso 3 de 4",
+                layer: "Capa: Driver / Hardware Físico",
+                title: "3. El procesador manda la señal a la cámara",
+                desc: "El procesador (CPU) envía energía al sensor fotográfico. Las lentes enfocan y convierten la luz capturada en ceros y unos (datos digitales)."
+            },
+            {
+                num: "Paso 4 de 4",
+                layer: "Capa: Software de Aplicación",
+                title: "4. Instagram aplica el filtro en la pantalla",
+                desc: "La GPU procesa el filtro de realidad aumentada sobre tu rostro y muestra el resultado en tiempo real en la pantalla."
+            }
+        ];
+
+        let currentFlowIndex = 0;
+
+        function updateFlowUI() {
+            const step = flowSteps[currentFlowIndex];
+            document.getElementById('flow-step-num').innerText = step.num;
+            document.getElementById('flow-layer-tag').innerText = step.layer;
+            document.getElementById('flow-title').innerText = step.title;
+            document.getElementById('flow-desc').innerText = step.desc;
+        }
+
+        function nextFlowStep() {
+            currentFlowIndex = (currentFlowIndex + 1) % flowSteps.length;
+            updateFlowUI();
+        }
+
+        function prevFlowStep() {
+            currentFlowIndex = (currentFlowIndex - 1 + flowSteps.length) % flowSteps.length;
+            updateFlowUI();
+        }
+
+
+        /* ================= SIMULATOR & CHART JS LOGIC ================= */
+        let bootChart = null;
+
+        function initChart() {
+            const ctx = document.getElementById('bootTimeChart').getContext('2d');
+            bootChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['HDD Mecánico', 'SSD SATA', 'SSD NVMe M.2'],
+                    datasets: [{
+                        label: 'Tiempo de arranque del SO (Segundos)',
+                        data: [45, 12, 5],
+                        backgroundColor: [
+                            'rgba(244, 63, 94, 0.7)',
+                            'rgba(14, 165, 233, 0.7)',
+                            'rgba(16, 185, 129, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgb(244, 63, 94)',
+                            'rgb(14, 165, 233)',
+                            'rgb(16, 185, 129)'
+                        ],
+                        borderWidth: 1.5,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.raw + ' Segundos de carga';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Segundos (Menos es mejor)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateSimulator() {
+            const ramLevel = parseInt(document.getElementById('sim-ram').value);
+            const storageType = document.getElementById('sim-storage').value;
+            const cpuCores = parseInt(document.getElementById('sim-cpu').value);
+
+            // RAM Label
+            const ramTextMap = { 1: '4 GB', 2: '8 GB', 3: '16 GB', 4: '32 GB' };
+            document.getElementById('sim-ram-val').innerText = ramTextMap[ramLevel];
+
+            // Calculations
+            let gamingScore = 30 + (ramLevel * 12) + (cpuCores * 5);
+            let multiScore = (ramLevel * 20) + (cpuCores * 3);
+            let speedScore = 40;
+
+            if (storageType === 'sata_ssd') speedScore = 75;
+            if (storageType === 'nvme_ssd') speedScore = 95;
+
+            // Cap at 98%
+            gamingScore = Math.min(98, gamingScore);
+            multiScore = Math.min(98, multiScore);
+
+            // Update UI Bars
+            document.getElementById('score-gaming-val').innerText = gamingScore + '%';
+            document.getElementById('score-gaming-bar').style.width = gamingScore + '%';
+
+            document.getElementById('score-multi-val').innerText = multiScore + '%';
+            document.getElementById('score-multi-bar').style.width = multiScore + '%';
+
+            document.getElementById('score-speed-val').innerText = speedScore + '%';
+            document.getElementById('score-speed-bar').style.width = speedScore + '%';
+
+            // Bottleneck diagnosis
+            const diagBox = document.getElementById('sim-bottleneck-box');
+            if (ramLevel === 1) {
+                diagBox.innerHTML = `<span class="font-bold text-rose-600"><i class="fa-solid fa-triangle-exclamation"></i> Cuello de Botella:</span> Con solo 4GB de RAM, la PC se trabará si abres más de 4 pestañas de Chrome.`;
+            } else if (storageType === 'hdd') {
+                diagBox.innerHTML = `<span class="font-bold text-amber-600"><i class="fa-solid fa-triangle-exclamation"></i> Alerta:</span> El disco HDD ralentizará el encendido de Windows a casi 1 minuto.`;
+            } else {
+                diagBox.innerHTML = `<span class="font-bold text-emerald-600"><i class="fa-solid fa-circle-check"></i> Excelente Equilibrio:</span> Tu configuración mantendrá una excelente fluidez en tareas escolares y gaming.`;
+            }
+        }
+
+        // Initialize Chart after load
+        window.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            updateSimulator();
+        });
+
+
+        /* ================= QUIZ LOGIC ================= */
+        const quizQuestions = [
+            {
+                q: "1. Si tu celular se queda sin espacio para guardar más videos de TikTok, ¿cuál componente físico se llenó?",
+                options: [
+                    "A) La memoria RAM temporal",
+                    "B) El Almacenamiento Interno (SSD / Flash)",
+                    "C) El procesador CPU"
+                ],
+                correct: 1,
+                exp: "¡Correcto! El Almacenamiento Interno guarda los datos permanentes. La memoria RAM solo mantiene lo activo del momento."
+            },
+            {
+                q: "2. Cuando estás jugando un torneo en vivo y abres Discord para hablar con tu equipo, ¿qué componente almacena ambas aplicaciones simultáneamente?",
+                options: [
+                    "A) La Memoria RAM",
+                    "B) El Micrófono",
+                    "C) La Tarjeta Madre"
+                ],
+                correct: 0,
+                exp: "¡Correcto! La Memoria RAM actúa como la mesa de trabajo que sostiene todas las aplicaciones activas al mismo tiempo."
+            },
+            {
+                q: "3. ¿El sistema operativo Android es Hardware o Software?",
+                options: [
+                    "A) Hardware de Entrada",
+                    "B) Software de Sistema",
+                    "C) Software de Aplicación"
+                ],
+                correct: 1,
+                exp: "¡Correcto! Android es un Sistema Operativo (Software de Sistema) que administra los recursos de tu smartphone."
+            },
+            {
+                q: "4. ¿Cuál es la función principal de la GPU (Tarjeta Gráfica)?",
+                options: [
+                    "A) Guardar tus tareas escolares en PDF",
+                    "B) Procesar gráficos, imágenes 3D y videos en alta calidad",
+                    "C) Conectar los cables de la fuente de poder"
+                ],
+                correct: 1,
+                exp: "¡Correcto! La GPU es el artista especializado encargado de dibujar fotogramas, efectos visuales y gráficos 3D."
+            }
+        ];
+
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+
+        function loadQuizQuestion() {
+            const q = quizQuestions[currentQuizIndex];
+            document.getElementById('quiz-progress-text').innerText = `Pregunta ${currentQuizIndex + 1} de ${quizQuestions.length}`;
+            document.getElementById('quiz-question').innerText = q.q;
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 font-semibold text-slate-800 transition flex justify-between items-center";
+                btn.innerText = opt;
+                btn.onclick = () => selectQuizAnswer(idx);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('quiz-explanation').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+        }
+
+        function selectQuizAnswer(idx) {
+            const q = quizQuestions[currentQuizIndex];
+            const exp = document.getElementById('quiz-explanation');
+            const btns = document.getElementById('quiz-options').children;
+
+            // Disable all option buttons
+            for (let b of btns) b.disabled = true;
+
+            if(idx === q.correct) {
+                quizScore++;
+                btns[idx].classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                exp.className = "p-4 rounded-xl bg-emerald-50 border border-emerald-200 font-semibold text-sm text-emerald-900";
+            } else {
+                btns[idx].classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                btns[q.correct].classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                exp.className = "p-4 rounded-xl bg-rose-50 border border-rose-200 font-semibold text-sm text-rose-900";
+            }
+
+            exp.innerHTML = q.exp;
+            exp.classList.remove('hidden');
+
+            document.getElementById('quiz-score-badge').innerText = `Puntaje: ${quizScore}/${quizQuestions.length}`;
+            document.getElementById('quiz-next-btn').classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            currentQuizIndex++;
+            if(currentQuizIndex < quizQuestions.length) {
+                loadQuizQuestion();
+            } else {
+                document.getElementById('quiz-container').classList.add('hidden');
+                document.getElementById('quiz-results').classList.remove('hidden');
+                document.getElementById('quiz-final-score').innerText = `Obtuviste ${quizScore} de ${quizQuestions.length} respuestas correctas.`;
+            }
+        }
+
+        function restartQuiz() {
+            currentQuizIndex = 0;
+            quizScore = 0;
+            document.getElementById('quiz-score-badge').innerText = `Puntaje: 0/${quizQuestions.length}`;
+            document.getElementById('quiz-results').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            loadQuizQuestion();
+        }
+
+        // Initialize Quiz
+        loadQuizQuestion();
+    </script>
+</body>
+</html>
