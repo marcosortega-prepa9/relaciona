@@ -3,605 +3,159 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Relaciona: Hardware vs Software</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <title>Actividad Interactiva: Hardware y Software</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; color: #333; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        h1 { color: #2c3e50; }
+        .instructions { margin-bottom: 20px; text-align: center; max-width: 800px; }
+        .game-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; width: 100%; max-width: 1000px; }
         
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f0f4f8;
-            color: #334155;
-            user-select: none; /* Prevenir selección de texto accidental al arrastrar */
-        }
+        /* Contenedores de categorías */
+        .zones-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; width: 100%; }
+        .drop-zone { background-color: #ffffff; border: 2px dashed #3498db; border-radius: 10px; padding: 15px; min-height: 120px; transition: background 0.3s; }
+        .drop-zone.drag-over { background-color: #e1f5fe; border-style: solid; }
+        .drop-zone h3 { margin-top: 0; font-size: 1rem; color: #2980b9; text-align: center; border-bottom: 1px solid #eee; padding-bottom: 5px; }
 
-        .game-container {
-            max-width: 900px;
-            margin: 0 auto;
-        }
+        /* Elementos arrastrables */
+        .items-container { background: #dfe6e9; padding: 20px; border-radius: 10px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 20px; min-height: 100px; width: 100%; }
+        .draggable-item { background-color: #34495e; color: white; padding: 10px 15px; border-radius: 5px; cursor: grab; font-size: 0.9rem; user-select: none; }
+        .draggable-item.dragging { opacity: 0.5; }
+        .draggable-item.correct { background-color: #27ae60; cursor: default; }
 
-        /* Estilos para los elementos arrastrables (Conceptos) */
-        .draggable-item {
-            background-color: white;
-            border: 2px solid #e2e8f0;
-            border-radius: 0.75rem;
-            padding: 1rem;
-            margin-bottom: 0.75rem;
-            cursor: grab;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            font-weight: 600;
-        }
-
-        .draggable-item:active {
-            cursor: grabbing;
-            transform: scale(1.02);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-        }
-
-        .draggable-item.dragging {
-            opacity: 0.5;
-            border-color: #3b82f6; /* Blue border when dragging */
-        }
-
-        /* Estilos para las zonas de destino (Categorías) */
-        .drop-zone {
-            background-color: #e2e8f0;
-            border: 3px dashed #cbd5e1;
-            border-radius: 1rem;
-            padding: 1.5rem;
-            min-height: 350px;
-            transition: all 0.3s ease;
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        .drop-zone.drag-over {
-            background-color: #dbeafe; /* Light blue bg on hover */
-            border-color: #3b82f6;
-            transform: scale(1.01);
-        }
-
-        .drop-zone-title {
-            text-align: center;
-            font-size: 1.25rem;
-            font-weight: 800;
-            color: #1e293b;
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-        }
-
-        /* Estilos para ítems una vez soltados */
-        .dropped-item {
-            background-color: white;
-            border: 2px solid #cbd5e1;
-            border-radius: 0.5rem;
-            padding: 0.75rem;
-            font-size: 0.9rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        .dropped-item.correct {
-            border-color: #22c55e;
-            background-color: #f0fdf4;
-        }
-
-        .dropped-item.incorrect {
-            border-color: #ef4444;
-            background-color: #fef2f2;
-        }
-
-        @keyframes popIn {
-            0% { opacity: 0; transform: scale(0.8); }
-            100% { opacity: 1; transform: scale(1); }
-        }
-
-        /* Timer y Modal */
-        #timer {
-            font-variant-numeric: tabular-nums;
-        }
+        /* Feedback y Mensajes */
+        #feedback-area { margin-top: 20px; padding: 15px; border-radius: 8px; font-weight: bold; min-height: 50px; text-align: center; width: 80%; }
+        .hint { color: #d35400; background: #fff3e0; border: 1px solid #ffe0b2; }
+        .success { color: #1b5e20; background: #c8e6c9; border: 1px solid #a5d6a7; }
         
-        .timer-warning {
-            color: #ef4444 !important;
-            animation: pulse-red 1s infinite;
-        }
-
-        @keyframes pulse-red {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.6; }
-        }
-
-        .modal-overlay {
-            background-color: rgba(15, 23, 42, 0.75);
-            backdrop-filter: blur(4px);
-        }
-        
-        /* Ocultar elementos iniciales en la bolsa de conceptos si ya están ubicados */
-        .hidden-concept {
-            display: none !important;
-        }
+        #results-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center; z-index: 100; }
+        .overlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); z-index: 99; }
+        button { background: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 1rem; margin-top: 15px; }
+        button:hover { background: #2980b9; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col p-4 md:p-8">
+<body>
 
-    <header class="game-container w-full mb-8 flex flex-col md:flex-row justify-between items-center gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-        <div>
-            <h1 class="text-2xl md:text-3xl font-extrabold text-slate-800 flex items-center gap-2">
-                <i class="fas fa-microchip text-blue-600"></i> Hardware <span class="text-slate-400">vs</span> Software <i class="fas fa-code text-indigo-600"></i>
-            </h1>
-            <p class="text-sm text-slate-500 mt-1">Arrastra los conceptos a la categoría correcta.</p>
-        </div>
-        
-        <div class="flex items-center gap-6">
-            <div class="text-center">
-                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Puntuación</p>
-                <p class="text-2xl font-bold text-slate-700"><span id="score">0</span> / 16</p>
-            </div>
-            <div class="text-center bg-slate-100 px-4 py-2 rounded-lg border border-slate-200">
-                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1 justify-center">
-                    <i class="far fa-clock"></i> Tiempo
-                </p>
-                <p id="timer" class="text-2xl font-bold text-slate-700">05:00</p>
-            </div>
-        </div>
-    </header>
+    <h1>Clasificación de Arquitectura Computacional</h1>
+    <p class="instructions">Arrastra cada concepto a la categoría de <b>Hardware</b> (Entrada, Salida, Procesamiento, Almacenamiento) o <b>Software</b> (Sistema, Aplicación, Programación) que le corresponda según las fuentes de estudio.</p>
 
-    <main class="game-container w-full flex-grow flex flex-col lg:flex-row gap-6">
-        
-        <!-- Panel Izquierdo: Conceptos para arrastrar -->
-        <section class="lg:w-1/3 bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col h-[600px]">
-            <h2 class="text-lg font-bold text-slate-700 mb-4 pb-2 border-b border-slate-100">
-                Conceptos (<span id="remaining-count">16</span> restantes)
-            </h2>
-            <div id="concepts-container" class="overflow-y-auto pr-2 flex-grow custom-scrollbar">
-                <!-- Conceptos generados dinámicamente aquí -->
-            </div>
-        </section>
-
-        <!-- Panel Derecho: Zonas de destino -->
-        <section class="lg:w-2/3 flex flex-col md:flex-row gap-6">
-            
-            <!-- Zona HARDWARE -->
-            <div class="flex-1">
-                <div class="drop-zone" id="zone-hardware" data-category="hardware">
-                    <h3 class="drop-zone-title">
-                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600">
-                            <i class="fas fa-hdd"></i>
-                        </div>
-                        Hardware
-                    </h3>
-                    <p class="text-xs text-center text-slate-400 mb-2">Componentes físicos</p>
-                    <div id="hardware-list" class="flex flex-col gap-2 min-h-[50px]">
-                        <!-- Ítems soltados aquí -->
-                    </div>
-                </div>
-            </div>
-
-            <!-- Zona SOFTWARE -->
-            <div class="flex-1">
-                <div class="drop-zone" id="zone-software" data-category="software">
-                    <h3 class="drop-zone-title">
-                        <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600">
-                            <i class="fas fa-window-maximize"></i>
-                        </div>
-                        Software
-                    </h3>
-                    <p class="text-xs text-center text-slate-400 mb-2">Programas y datos</p>
-                    <div id="software-list" class="flex flex-col gap-2 min-h-[50px]">
-                        <!-- Ítems soltados aquí -->
-                    </div>
-                </div>
-            </div>
-
-        </section>
-    </main>
-
-    <footer class="game-container w-full mt-8 text-center text-slate-400 text-sm">
-        <button id="btn-restart" class="bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold py-2 px-6 rounded-lg shadow-sm transition-colors mr-4 hidden">
-            <i class="fas fa-redo mr-2"></i>Jugar de nuevo
-        </button>
-    </footer>
-
-    <!-- Modal de Fin de Juego -->
-    <div id="game-over-modal" class="fixed inset-0 modal-overlay hidden z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full text-center transform scale-95 opacity-0 transition-all duration-300" id="modal-content">
-            <div id="modal-icon" class="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl mb-4">
-                <!-- Icono insertado vía JS -->
-            </div>
-            <h2 id="modal-title" class="text-3xl font-extrabold text-slate-800 mb-2">¡Tiempo Agotado!</h2>
-            <p id="modal-message" class="text-slate-600 mb-6">Lograste clasificar correctamente:</p>
-            
-            <div class="bg-slate-50 rounded-xl p-4 mb-8 border border-slate-100">
-                <div class="text-5xl font-black text-blue-600 mb-1" id="final-score">0</div>
-                <div class="text-sm font-semibold text-slate-500 uppercase tracking-widest">de 16 conceptos</div>
-            </div>
-            
-            <button onclick="initGame()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2">
-                <i class="fas fa-play"></i> Volver a Jugar
-            </button>
-        </div>
+    <div class="zones-container">
+        <!-- Zonas de Hardware -->
+        <div class="drop-zone" data-category="Entrada"><h3>Hardware: Entrada</h3></div>
+        <div class="drop-zone" data-category="Salida"><h3>Hardware: Salida</h3></div>
+        <div class="drop-zone" data-category="Procesamiento"><h3>Hardware: Procesamiento</h3></div>
+        <div class="drop-zone" data-category="Almacenamiento"><h3>Hardware: Almacenamiento</h3></div>
+        <!-- Zonas de Software -->
+        <div class="drop-zone" data-category="Sistema"><h3>Software: Sistema</h3></div>
+        <div class="drop-zone" data-category="Aplicación"><h3>Software: Aplicación</h3></div>
+        <div class="drop-zone" data-category="Programación"><h3>Software: Programación</h3></div>
     </div>
 
-    <!-- Mensaje Toast temporal -->
-    <div id="toast" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white px-6 py-3 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 flex items-center gap-3">
-        <i class="fas fa-info-circle"></i>
-        <span id="toast-msg">Mensaje</span>
+    <div class="items-container" id="items-pool">
+        <!-- Los elementos se generan por JS -->
+    </div>
+
+    <div id="feedback-area"></div>
+
+    <div class="overlay" id="overlay"></div>
+    <div id="results-modal">
+        <h2>¡Actividad Completada!</h2>
+        <p id="score-text"></p>
+        <p id="final-feedback"></p>
+        <button onclick="location.reload()">Reiniciar Actividad</button>
     </div>
 
     <script>
-        // Datos del juego (Nivel intermedio)
-        const gameConcepts = [
-            { id: 'c1', text: 'Placa Base (Motherboard)', category: 'hardware', icon: 'fa-microchip', detail: 'Circuito principal' },
-            { id: 'c2', text: 'Sistema Operativo Linux', category: 'software', icon: 'fa-brands fa-linux', detail: 'Núcleo del sistema' },
-            { id: 'c3', text: 'Unidad de Estado Sólido (SSD)', category: 'hardware', icon: 'fa-solid fa-hard-drive', detail: 'Almacenamiento persistente' },
-            { id: 'c4', text: 'Controlador de Gráficos (Driver)', category: 'software', icon: 'fa-solid fa-cogs', detail: 'Permite comunicación con la GPU' },
-            { id: 'c5', text: 'Memoria RAM', category: 'hardware', icon: 'fa-solid fa-memory', detail: 'Almacenamiento volátil' },
-            { id: 'c6', text: 'Motor de Base de Datos SQL', category: 'software', icon: 'fa-solid fa-database', detail: 'Gestión de datos' },
-            { id: 'c7', text: 'Fuente de Alimentación (PSU)', category: 'hardware', icon: 'fa-solid fa-plug', detail: 'Suministra energía' },
-            { id: 'c8', text: 'Navegador Web (Chrome/Firefox)', category: 'software', icon: 'fa-solid fa-globe', detail: 'Aplicación cliente' },
-            { id: 'c9', text: 'Tarjeta Gráfica Dedicada (GPU)', category: 'hardware', icon: 'fa-solid fa-gamepad', detail: 'Procesamiento visual' },
-            { id: 'c10', text: 'Compilador de C++', category: 'software', icon: 'fa-solid fa-code', detail: 'Traduce código a máquina' },
-            { id: 'c11', text: 'Disipador Térmico Activo', category: 'hardware', icon: 'fa-solid fa-fan', detail: 'Control de temperatura' },
-            { id: 'c12', text: 'Suite de Ofimática', category: 'software', icon: 'fa-solid fa-file-word', detail: 'Herramientas de productividad' },
-            { id: 'c13', text: 'Puerto PCIe (Peripheral Component Interconnect)', category: 'hardware', icon: 'fa-solid fa-network-wired', detail: 'Bus de expansión' },
-            { id: 'c14', text: 'Antivirus y Firewall', category: 'software', icon: 'fa-solid fa-shield-alt', detail: 'Seguridad lógica' },
-            { id: 'c15', text: 'Periférico de Entrada (Teclado Mecánico)', category: 'hardware', icon: 'fa-solid fa-keyboard', detail: 'Interfaz de usuario física' },
-            { id: 'c16', text: 'Firmware de la BIOS/UEFI', category: 'software', icon: 'fa-solid fa-laptop-code', detail: 'Código básico de arranque' } // Caso trampa común (es software almacenado en hardware)
+        const elementsData = [
+            { id: 1, name: "Teclado", cat: "Entrada", info: "Traduce la información humana a lenguaje binario [1].", hint: "Pista: Se usa para introducir datos mediante teclas." },
+            { id: 2, name: "Monitor", cat: "Salida", info: "Recibe información procesada y la hace legible visualmente [1].", hint: "Pista: Es el periférico principal para ver la interfaz." },
+            { id: 3, name: "CPU", cat: "Procesamiento", info: "El 'cerebro' que ejecuta instrucciones y realiza cálculos [1].", hint: "Pista: Es el núcleo del hardware." },
+            { id: 4, name: "Memoria RAM", cat: "Almacenamiento", info: "Almacenamiento temporal y volátil que pierde datos al apagar [1].", hint: "Pista: Guarda datos solo mientras el equipo está encendido." },
+            { id: 5, name: "SSD (Unidad Sólida)", cat: "Almacenamiento", info: "Conserva datos a largo plazo de forma no volátil [1].", hint: "Pista: Es donde se guardan archivos de forma permanente." },
+            { id: 6, name: "Impresora", cat: "Salida", info: "Traduce la información para que sea útil en formato físico [1].", hint: "Pista: Permite obtener una copia en papel." },
+            { id: 7, name: "Windows / macOS", cat: "Sistema", info: "Administra recursos de hardware y proporciona la interfaz base [1].", hint: "Pista: Es el software fundamental para que la máquina funcione." },
+            { id: 8, name: "Microsoft Excel", cat: "Aplicación", info: "Software diseñado para tareas específicas como hojas de cálculo [1].", hint: "Pista: Es un programa para realizar tareas cotidianas o profesionales." },
+            { id: 9, name: "Google Chrome", cat: "Aplicación", info: "Navegador web usado para realizar tareas de usuario en internet [1].", hint: "Pista: Sirve para navegar, no para administrar el hardware." },
+            { id: 10, name: "Visual Studio Code", cat: "Programación", info: "Herramienta para crear, probar y depurar otros programas [1].", hint: "Pista: Lo usan los desarrolladores para escribir código." },
+            { id: 11, name: "Android / iOS", cat: "Sistema", info: "Sistema operativo que gestiona los recursos de dispositivos móviles [1].", hint: "Pista: Es el programa base de un smartphone." },
+            { id: 12, "name": "Compiladores / IDEs", cat: "Programación", info: "Entornos lógicos para desarrollar y mantener software [1].", hint: "Pista: Herramientas para traducir lenguajes de codificación." }
         ];
 
-        // Variables de estado
-        let score = 0;
-        let timeLeft = 300; // 5 minutos en segundos
-        let timerInterval;
-        let gameActive = false;
-        let correctAnswers = 0;
-        let currentDraggedElement = null;
+        let attempts = 0;
+        let correctDrops = 0;
+        const totalElements = elementsData.length;
 
-        // Elementos del DOM
-        const conceptsContainer = document.getElementById('concepts-container');
-        const hardwareList = document.getElementById('hardware-list');
-        const softwareList = document.getElementById('software-list');
-        const scoreDisplay = document.getElementById('score');
-        const timerDisplay = document.getElementById('timer');
-        const remainingCountDisplay = document.getElementById('remaining-count');
-        const dropZones = document.querySelectorAll('.drop-zone');
-        const btnRestart = document.getElementById('btn-restart');
-        
-        // Modal elements
-        const modal = document.getElementById('game-over-modal');
-        const modalContent = document.getElementById('modal-content');
-        const modalTitle = document.getElementById('modal-title');
-        const modalMessage = document.getElementById('modal-message');
-        const modalIcon = document.getElementById('modal-icon');
-        const finalScoreDisplay = document.getElementById('final-score');
+        const itemsPool = document.getElementById('items-pool');
+        const feedbackArea = document.getElementById('feedback-area');
 
-        
-        // Utilidad para desordenar arrays (Fisher-Yates)
-        function shuffleArray(array) {
-            for (let i = array.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [array[i], array[j]] = [array[j], array[i]];
-            }
-            return array;
-        }
-
-        // Mostrar Toast
-        function showToast(message, type = 'info') {
-            const toast = document.getElementById('toast');
-            const msgSpan = document.getElementById('toast-msg');
-            const icon = toast.querySelector('i');
+        // Mezclar y crear elementos
+        elementsData.sort(() => Math.random() - 0.5).forEach(item => {
+            const el = document.createElement('div');
+            el.className = 'draggable-item';
+            el.draggable = true;
+            el.textContent = item.name;
+            el.id = `item-${item.id}`;
+            el.dataset.category = item.cat;
+            el.dataset.info = item.info;
+            el.dataset.hint = item.hint;
             
-            msgSpan.textContent = message;
+            el.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', e.target.id);
+                el.classList.add('dragging');
+            });
             
-            if (type === 'success') {
-                toast.className = 'fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-green-600 text-white px-6 py-3 rounded-full shadow-lg z-50 flex items-center gap-3 transition-opacity duration-300 opacity-100';
-                icon.className = 'fas fa-check-circle';
-            } else if (type === 'error') {
-                toast.className = 'fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-red-600 text-white px-6 py-3 rounded-full shadow-lg z-50 flex items-center gap-3 transition-opacity duration-300 opacity-100';
-                icon.className = 'fas fa-times-circle';
-            } else {
-                toast.className = 'fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white px-6 py-3 rounded-full shadow-lg z-50 flex items-center gap-3 transition-opacity duration-300 opacity-100';
-                icon.className = 'fas fa-info-circle';
-            }
+            el.addEventListener('dragend', () => el.classList.remove('dragging'));
+            itemsPool.appendChild(el);
+        });
 
-            setTimeout(() => {
-                toast.classList.replace('opacity-100', 'opacity-0');
-            }, 2500);
-        }
-
-        // Formatear tiempo (MM:SS)
-        function formatTime(seconds) {
-            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
-            const s = (seconds % 60).toString().padStart(2, '0');
-            return `${m}:${s}`;
-        }
-
-        function startTimer() {
-            clearInterval(timerInterval);
-            timerDisplay.textContent = formatTime(timeLeft);
-            timerDisplay.classList.remove('timer-warning');
-
-            timerInterval = setInterval(() => {
-                if (!gameActive) return;
-                
-                timeLeft--;
-                timerDisplay.textContent = formatTime(timeLeft);
-
-                // Advertencia visual últimos 30 segundos
-                if (timeLeft === 30) {
-                    timerDisplay.classList.add('timer-warning');
-                }
-
-                if (timeLeft <= 0) {
-                    endGame(false);
-                }
-            }, 1000);
-        }
-
-        function handleDragStart(e) {
-            if (!gameActive) {
+        // Configurar zonas de caída
+        document.querySelectorAll('.drop-zone').forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
                 e.preventDefault();
-                return;
-            }
-            
-            this.classList.add('dragging');
-            currentDraggedElement = this;
-            
-            // Para Firefox, requiere datos para iniciar el drag
-            e.dataTransfer.setData('text/plain', this.dataset.id);
-            e.dataTransfer.effectAllowed = 'move';
-            
-            // Retroalimentación táctil ligera si el dispositivo lo soporta
-            if (navigator.vibrate) navigator.vibrate(10);
-        }
-
-        function handleDragEnd(e) {
-            this.classList.remove('dragging');
-            currentDraggedElement = null;
-            
-            // Limpiar zonas hover
-            dropZones.forEach(zone => zone.classList.remove('drag-over'));
-        }
-
-        function setupDragZones() {
-            dropZones.forEach(zone => {
-                zone.addEventListener('dragover', e => {
-                    e.preventDefault(); // Necesario para permitir soltar
-                    if (gameActive && currentDraggedElement) {
-                        e.dataTransfer.dropEffect = 'move';
-                        zone.classList.add('drag-over');
-                    }
-                });
-
-                zone.addEventListener('dragleave', () => {
-                    zone.classList.remove('drag-over');
-                });
-
-                zone.addEventListener('drop', handleDrop);
-            });
-        }
-
-        function handleDrop(e) {
-            e.preventDefault();
-            this.classList.remove('drag-over');
-            
-            if (!gameActive || !currentDraggedElement) return;
-
-            const conceptId = currentDraggedElement.dataset.id;
-            const conceptData = gameConcepts.find(c => c.id === conceptId);
-            const targetCategory = this.dataset.category;
-            
-            // Verificar si es correcto
-            const isCorrect = conceptData.category === targetCategory;
-            
-            processAnswer(conceptData, targetCategory, isCorrect);
-        }
-
-        // Permitir clic alternativo para dispositivos móviles o accesibilidad
-        function handleConceptClick(e) {
-            if (!gameActive) return;
-            
-            const item = e.currentTarget;
-            const conceptId = item.dataset.id;
-            const conceptData = gameConcepts.find(c => c.id === conceptId);
-            
-            // Si el usuario toca un elemento en móvil, le preguntamos dónde va (simulado simple por ahora, 
-            // idealmente sería un pequeño popup, pero para mantener 1 archivo lo haremos directo si seleccionan zona)
-            // Para este demo, mantendremos el Drag&Drop HTML5 que en móviles modernos a veces falla sin polyfills,
-            // pero añadiremos botones rápidos de enviar.
-            
-            // Crear mini-menú rápido para accesibilidad/móvil
-            if (item.querySelector('.mobile-actions')) {
-                item.querySelector('.mobile-actions').remove();
-                return;
-            }
-            
-            // Remover otros menús
-            document.querySelectorAll('.mobile-actions').forEach(el => el.remove());
-
-            const actionsHtml = `
-                <div class="mobile-actions flex gap-2 ml-auto">
-                    <button class="bg-blue-100 text-blue-700 px-3 py-1 rounded text-xs font-bold hover:bg-blue-200" onclick="sendToCategory(event, '${conceptId}', 'hardware')">HW</button>
-                    <button class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded text-xs font-bold hover:bg-indigo-200" onclick="sendToCategory(event, '${conceptId}', 'software')">SW</button>
-                </div>
-            `;
-            item.insertAdjacentHTML('beforeend', actionsHtml);
-        }
-
-        // Función auxiliar para botones de móvil
-        window.sendToCategory = function(e, conceptId, targetCategory) {
-            e.stopPropagation();
-            if (!gameActive) return;
-            
-            const conceptData = gameConcepts.find(c => c.id === conceptId);
-            const isCorrect = conceptData.category === targetCategory;
-            
-            const originalItem = document.querySelector(`.draggable-item[data-id="${conceptId}"]`);
-            if(originalItem) currentDraggedElement = originalItem;
-            
-            processAnswer(conceptData, targetCategory, isCorrect);
-            currentDraggedElement = null;
-        }
-
-        function processAnswer(conceptData, targetCategory, isCorrect) {
-            // Ocultar de la lista original
-            if(currentDraggedElement) {
-                currentDraggedElement.classList.add('hidden-concept');
-            }
-
-            // Crear elemento para la lista de destino
-            const targetList = targetCategory === 'hardware' ? hardwareList : softwareList;
-            
-            const droppedEl = document.createElement('div');
-            droppedEl.className = `dropped-item ${isCorrect ? 'correct' : 'incorrect'}`;
-            
-            const iconHtml = isCorrect 
-                ? '<i class="fas fa-check-circle text-green-500"></i>' 
-                : '<i class="fas fa-times-circle text-red-500"></i>';
-
-            droppedEl.innerHTML = `
-                <div class="flex items-center gap-2">
-                    <i class="fas ${conceptData.icon} text-slate-400 w-5 text-center"></i>
-                    <span class="font-medium text-slate-700 truncate max-w-[200px]" title="${conceptData.detail}">${conceptData.text}</span>
-                </div>
-                ${iconHtml}
-            `;
-            
-            targetList.appendChild(droppedEl);
-
-            if (isCorrect) {
-                score++;
-                correctAnswers++;
-                scoreDisplay.textContent = score;
-                showToast('¡Correcto!', 'success');
-                if(navigator.vibrate) navigator.vibrate([30, 50, 30]);
-            } else {
-                showToast(`Incorrecto. Era ${conceptData.category}`, 'error');
-                if(navigator.vibrate) navigator.vibrate([100]);
-            }
-
-            // Actualizar contador restante
-            const remaining = gameConcepts.length - (hardwareList.children.length + softwareList.children.length);
-            remainingCountDisplay.textContent = remaining;
-
-            // Comprobar fin de juego
-            if (remaining === 0) {
-                endGame(true);
-            }
-        }
-
-        function initGame() {
-            // Reset variables
-            score = 0;
-            timeLeft = 300;
-            correctAnswers = 0;
-            scoreDisplay.textContent = score;
-            remainingCountDisplay.textContent = gameConcepts.length;
-            gameActive = true;
-            
-            // Limpiar UI
-            conceptsContainer.innerHTML = '';
-            hardwareList.innerHTML = '';
-            softwareList.innerHTML = '';
-            btnRestart.classList.remove('hidden');
-            
-            // Ocultar Modal si estaba visible
-            modal.classList.add('hidden');
-            modalContent.classList.remove('scale-100', 'opacity-100');
-            modalContent.classList.add('scale-95', 'opacity-0');
-
-            // Generar y desordenar conceptos
-            const shuffledConcepts = shuffleArray([...gameConcepts]);
-            
-            shuffledConcepts.forEach(concept => {
-                const el = document.createElement('div');
-                el.className = 'draggable-item';
-                el.draggable = true;
-                el.dataset.id = concept.id;
-                
-                el.innerHTML = `
-                    <div class="w-8 h-8 rounded bg-slate-100 flex items-center justify-center text-slate-500">
-                        <i class="fas ${concept.icon}"></i>
-                    </div>
-                    <div class="flex-grow">
-                        <div class="text-sm text-slate-700">${concept.text}</div>
-                    </div>
-                    <i class="fas fa-grip-vertical text-slate-300 ml-2 cursor-grab"></i>
-                `;
-                
-                // Eventos Drag & Drop
-                el.addEventListener('dragstart', handleDragStart);
-                el.addEventListener('dragend', handleDragEnd);
-                
-                // Evento click para móvil (fallback)
-                el.addEventListener('click', handleConceptClick);
-                
-                conceptsContainer.appendChild(el);
+                zone.classList.add('drag-over');
             });
 
-            startTimer();
-        }
+            zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
 
-        function endGame(allCompleted) {
-            gameActive = false;
-            clearInterval(timerInterval);
-            
-            // Configurar modal basado en resultado
-            if (allCompleted) {
-                modalTitle.textContent = "¡Completado!";
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                const itemId = e.dataTransfer.getData('text/plain');
+                const itemEl = document.getElementById(itemId);
                 
-                // Evaluar desempeño
-                const percentage = (correctAnswers / gameConcepts.length) * 100;
-                
-                if (percentage === 100) {
-                    modalMessage.textContent = "¡Perfecto! Dominas el hardware y software.";
-                    modalIcon.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl mb-4 bg-yellow-100 text-yellow-500";
-                    modalIcon.innerHTML = '<i class="fas fa-trophy"></i>';
-                } else if (percentage >= 70) {
-                    modalMessage.textContent = "¡Buen trabajo! Buen conocimiento general.";
-                    modalIcon.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl mb-4 bg-green-100 text-green-500";
-                    modalIcon.innerHTML = '<i class="fas fa-star"></i>';
+                attempts++;
+
+                if (itemEl.dataset.category === zone.dataset.category) {
+                    // Acierto
+                    zone.appendChild(itemEl);
+                    itemEl.draggable = false;
+                    itemEl.classList.add('correct');
+                    feedbackArea.textContent = `¡Correcto! ${itemEl.dataset.info}`;
+                    feedbackArea.className = 'success';
+                    correctDrops++;
+                    checkEnd();
                 } else {
-                    modalMessage.textContent = "Hay conceptos por repasar. ¡Inténtalo de nuevo!";
-                    modalIcon.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl mb-4 bg-orange-100 text-orange-500";
-                    modalIcon.innerHTML = '<i class="fas fa-book-open"></i>';
+                    // Error
+                    feedbackArea.textContent = `Cerca, pero no. ${itemEl.dataset.hint}`;
+                    feedbackArea.className = 'hint';
                 }
-            } else {
-                modalTitle.textContent = "¡Tiempo Agotado!";
-                modalMessage.textContent = "El tiempo se acabó antes de terminar.";
-                modalIcon.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl mb-4 bg-red-100 text-red-500";
-                modalIcon.innerHTML = '<i class="fas fa-hourglass-end"></i>';
+            });
+        });
+
+        function checkEnd() {
+            if (correctDrops === totalElements) {
+                const score = Math.round((totalElements / attempts) * 100);
+                document.getElementById('overlay').style.display = 'block';
+                document.getElementById('results-modal').style.display = 'block';
+                document.getElementById('score-text').textContent = `Logro: ${score}%`;
+                
+                let msg = "";
+                if(score >= 90) msg = "¡Excelente! Dominas los conceptos de hardware y software.";
+                else if(score >= 70) msg = "¡Buen trabajo! Has clasificado correctamente los componentes.";
+                else msg = "Buen intento. Te recomendamos repasar las diferencias entre las categorías de hardware y software.";
+                
+                document.getElementById('final-feedback').textContent = msg;
             }
-
-            finalScoreDisplay.textContent = score;
-
-            // Mostrar modal con animación
-            modal.classList.remove('hidden');
-            // Pequeño retraso para que CSS procese el cambio de display antes de la transición
-            setTimeout(() => {
-                modalContent.classList.remove('scale-95', 'opacity-0');
-                modalContent.classList.add('scale-100', 'opacity-100');
-            }, 10);
         }
-
-        // Inicializar listeners fijos
-        setupDragZones();
-        btnRestart.addEventListener('click', initGame);
-
-        // Arrancar juego al cargar la página
-        window.onload = initGame;
-
     </script>
 </body>
 </html>
